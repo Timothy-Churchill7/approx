@@ -1,0 +1,297 @@
+/* Copied from timchurchill.com (professional/site2/css/site.css), the parts this page uses. Game styles are in game.css. */
+
+:root {
+  /* the two colours, as channels so any alpha can be mixed from them.
+     Light is the default; the dark palette below applies only when a visitor picks it. */
+  --ink-rgb: 0 0 0;
+  --paper-rgb: 255 255 255;
+  --paper: rgb(var(--paper-rgb));
+  --ink: rgb(var(--ink-rgb));
+
+  /* black text needs a little more opacity than white to clear 4.5:1 (black at .58 on white ≈ 5.3:1) */
+  --o-ghost: .07;
+  --o-faint: .25;
+  --o-dim: .45;
+  --o-label: .58;
+  --o-mid: .66;
+  --o-body: .8;
+
+  --hair: rgb(var(--ink-rgb) / .12);
+  --hair-strong: rgb(var(--ink-rgb) / .32);
+  --glass-hi: rgb(var(--paper-rgb) / .8);
+
+  /* accent: deep moss in light mode (a darker shade of the Off-Track pines); plain ink in dark mode */
+  --accent-rgb: 61 87 49;    /* #3d5731: ~8:1 on white */
+  --accent: rgb(var(--accent-rgb));
+  --o-accent: .9;            /* moss labels at .9 ≈ 6.2:1 */
+
+  /* film grain is always drawn white; on a light ground it is inverted and multiplied */
+  --grain-rgb: 255 255 255;
+  --grain-blend: multiply;
+  --grain-filter: invert(1);
+  --grain-o: .06;
+
+  --sans: "Hanken Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --maxw: 1180px;
+  --pad: clamp(1.1rem, 5vw, 4rem);
+
+  --t-hero: clamp(2.4rem, 8vw, 6.5rem);
+  --t-title: clamp(2.6rem, 9vw, 5.5rem);
+  --t-label: .68rem;
+  --track: .16em;
+
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  color-scheme: light;
+}
+
+/* Dark mode: only when the visitor picks it with the toggle. */
+:root[data-theme="dark"] {
+  --ink-rgb: 255 255 255;
+  --paper-rgb: 22 15 48;        /* #160f30, the 3D scene's deep fog violet */
+  --o-dim: .4;
+  --o-label: .5;
+  --o-mid: .6;
+  --o-body: .75;
+  --hair: rgb(var(--ink-rgb) / .1);
+  --hair-strong: rgb(var(--ink-rgb) / .28);
+  --glass-hi: rgb(var(--ink-rgb) / .09);
+  --accent-rgb: 255 255 255;
+  --o-accent: .5;
+  --grain-blend: screen;
+  --grain-filter: none;
+  --grain-o: .07;
+  color-scheme: dark;
+}
+
+/* ---- base ---------------------------------------------------------------- */
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+main { position: relative; z-index: 1; flex: 1 0 auto; }
+p { margin: 0; }
+ul, ol { list-style: none; margin: 0; padding: 0; }
+a { color: inherit; }
+svg, canvas { display: block; }
+
+::selection { background: var(--accent); color: var(--paper); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.sr-only {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.wrap { width: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--pad); }
+
+.skip {
+  position: absolute;
+  left: var(--pad); top: .8rem;
+  z-index: 300;
+  padding: .6rem .85rem;
+  background: var(--ink); color: var(--paper);
+  font: 700 var(--t-label)/1 var(--mono);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  text-decoration: none;
+  transform: translateY(-300%);
+}
+.skip:focus { transform: none; outline-color: var(--ink); }
+
+/* ---- grain: feTurbulence noise + faint scanlines, over everything -------- */
+
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: var(--grain-o);
+  mix-blend-mode: var(--grain-blend);
+  filter: var(--grain-filter);
+  background-image:
+    repeating-linear-gradient(to bottom, rgb(var(--grain-rgb) / .35) 0 1px, transparent 1px 3px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.3 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---- typing + caret ------------------------------------------------------ */
+
+/* hidden only between "JS is coming" and "site.js has prepared it" */
+html.js:not(.tc-ready) [data-type] { visibility: hidden; }
+
+.caret {
+  display: inline-block;
+  width: .58em;
+  height: 1.05em;
+  margin-left: .1em;
+  vertical-align: -.17em;
+  background: var(--accent);
+  animation: blink 1.05s steps(1, end) infinite;
+}
+.caret[hidden] { display: none; }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* ---- live field ---------------------------------------------------------- */
+
+.field { pointer-events: none; overflow: hidden; }
+.field--home,
+.field--full { position: fixed; inset: 0; z-index: 0; opacity: .25; }
+.field--head { position: absolute; inset: 3.4rem 0 0; z-index: -1; opacity: .16; }  /* starts below the fixed nav */
+
+.fieldline {
+  position: absolute;
+  margin: 0;
+  font: 400 .72rem/1.55 var(--mono);
+  letter-spacing: .02em;
+  color: var(--ink);
+  overflow-wrap: break-word;
+  white-space: pre-line;
+}
+.fieldline span::before { content: attr(data-t); }
+
+/* glass link */
+.glass-stack { display: grid; gap: .6rem; width: min(21rem, 100%); }
+.glass {
+  display: flex;
+  align-items: center;
+  gap: .9rem;
+  padding: .85rem 1.05rem;
+  color: var(--ink);
+  text-decoration: none;
+  background: linear-gradient(135deg, rgb(var(--ink-rgb) / .055), rgb(var(--ink-rgb) / .014));
+  border: 1px solid rgb(var(--ink-rgb) / .11);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 var(--glass-hi);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition: transform .3s var(--ease), border-color .3s;
+}
+.glass:hover, .glass:focus-visible { transform: translateX(4px); border-color: rgb(var(--accent-rgb) / .4); }
+.glass__icon {
+  width: 1.05rem; height: 1.05rem;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.glass__label { font: 400 .7rem/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; }
+.glass__arr { margin-left: auto; font: 400 .85rem/1 var(--mono); opacity: var(--o-dim); transition: opacity .3s; }
+.glass:hover .glass__arr, .glass:focus-visible .glass__arr { opacity: 1; }
+
+/* "see more": the way into the site, filled with the accent so it stands apart from the outbound links */
+.glass--more {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+  box-shadow: none;
+}
+.glass--more .glass__label { font-weight: 700; }
+.glass--more .glass__arr { opacity: 1; }
+.glass--more:hover, .glass--more:focus-visible { border-color: var(--accent); }
+.glass--more:focus-visible { outline-color: var(--ink); outline-offset: 4px; }
+
+/* the small "go 3-d" link: footer type, brightens on hover */
+.footlink {
+  font: 400 .62rem/1.5 var(--mono);
+  letter-spacing: .14em;
+  text-decoration: none;
+  color: rgb(var(--ink-rgb) / var(--o-label));
+  transition: color .2s;
+}
+.footlink:hover, .footlink:focus-visible { color: var(--accent); }
+.home__meta { display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; margin-top: 1.1rem; }
+
+/* light / dark toggle: footer type, a real button */
+.themebtn {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: 400 .62rem/1.5 var(--mono);
+  letter-spacing: .14em;
+  color: rgb(var(--ink-rgb) / var(--o-label));
+  transition: color .2s;
+}
+.themebtn:hover, .themebtn:focus-visible { color: var(--accent); }
+/* ---- home ---------------------------------------------------------------- */
+
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: 2rem var(--pad);
+}
+@media (min-height: 520px) {
+  .page-home { height: 100vh; height: 100svh; overflow: hidden; }
+}
+.home__left { grid-column: 1; max-width: 38rem; }
+.hero {
+  margin: 0;
+  font: 800 var(--t-hero)/.92 var(--sans);
+  letter-spacing: -.04em;
+}
+.hero__line { display: block; animation: rise 1s var(--ease) both; }
+.hero__line + .hero__line { animation-delay: .16s; }
+@keyframes rise { from { opacity: 0; transform: translateY(.32em); } to { opacity: 1; transform: none; } }
+.home__tag {
+  margin: clamp(1.2rem, 3vh, 1.8rem) 0 clamp(1.6rem, 4vh, 2.4rem);
+  max-width: 40ch;
+  font: 400 .72rem/1.75 var(--mono);
+  letter-spacing: .07em;
+  color: rgb(var(--ink-rgb) / .62);
+}
+
+@media (max-width: 767px) {
+  .home { grid-template-columns: minmax(0, 1fr); align-items: start; padding-top: clamp(4rem, 16svh, 9rem); }
+}
+
+/* ---- phones: no text under 12px ------------------------------------------ */
+
+@media (max-width: 767px) {
+  .fieldline, .home__tag, .glass__label, .tlink, .kicker, .footlink, .themebtn, .page-title--quiet,
+  .item__n, .item__status, .item__meta, .rlist dt, .kv, .sitefoot__in { font-size: .75rem; }
+  .item__meta, .tlink, .glass__label { letter-spacing: .1em; }
+}
+
+/* ---- reduced motion: final text, static field, same layout --------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html.js:not(.tc-ready) [data-type] { visibility: visible; }
+  .caret { display: none; }
+}

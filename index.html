@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<!-- the title is set from js/config.js, the only place the name is written -->
+<meta name="description" content="A daily estimation game: five questions, 20 seconds each, no calculator.">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/hanken-grotesk-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/game.css">
+<script>
+  /* same key as timchurchill.com, so the two share one theme choice; applied before paint */
+  try { if (localStorage.getItem("tc-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<div class="field field--home" id="field" aria-hidden="true"></div>
+<main id="main"><noscript><p class="notice">This game needs JavaScript.</p></noscript></main>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<script defer src="vendor/katex/katex.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
